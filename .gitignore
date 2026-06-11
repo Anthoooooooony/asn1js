@@ -15,3 +15,10 @@ dumpasn1.cfg
 # Artifacts from parseRFC.js
 rfc/
 rfcdef.json
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

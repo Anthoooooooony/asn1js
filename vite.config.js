@@ -4,6 +4,8 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 import pluginDom from 'vite-plugin-dom';
 import { DomUtils } from 'htmlparser2';
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 const removeNodes = [ 'rowExamples' ];
 
 const preventSVGEmit = () => {
@@ -23,19 +25,15 @@ function massageSVG(str) {
 }
 
 export default defineConfig({
-    plugins: [
-        preventSVGEmit(),
-        pluginDom({
-            applyOnMode: true, // all modes
-            handler: node => {
-                if (removeNodes.includes(node.attribs.id))
-                    DomUtils.removeElement(node);
-                else if (node.name == 'link' && node.attribs.rel == 'icon')
-                    node.attribs.href = 'data:image/svg+xml,' + massageSVG(fs.readFileSync('favicon.svg', 'ascii').replace(/^([^<]+|<[^s]|<s[^v]|<sv[^g])+/, '').trim());
-            },
-        }),
-        viteSingleFile(),
-    ],
+    plugins: [preventSVGEmit(), pluginDom({
+        applyOnMode: true, // all modes
+        handler: node => {
+            if (removeNodes.includes(node.attribs.id))
+                DomUtils.removeElement(node);
+            else if (node.name == 'link' && node.attribs.rel == 'icon')
+                node.attribs.href = 'data:image/svg+xml,' + massageSVG(fs.readFileSync('favicon.svg', 'ascii').replace(/^([^<]+|<[^s]|<s[^v]|<sv[^g])+/, '').trim());
+        },
+    }), viteSingleFile(), cloudflare()],
     build: {
         minify: false,
         cssMinify: false,
